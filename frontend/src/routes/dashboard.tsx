@@ -72,8 +72,12 @@ function Dashboard() {
 
   const entities = summary?.entities ?? [];
 
+  // Compare in the display currency: raw figures would let a branch reporting
+  // in rupees outrank a more profitable one reporting in pounds.
   const mostProfitable = entities.length
-    ? entities.reduce((best, e) => (e.netProfit > best.netProfit ? e : best))
+    ? entities.reduce((best, e) =>
+        convert(e.netProfit, e.currency) > convert(best.netProfit, best.currency) ? e : best,
+      )
     : null;
 
   const leanest = entities.filter((e) => e.grossMargin !== null).length
